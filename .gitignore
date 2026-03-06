@@ -1,0 +1,9 @@
+.cursor/*
+data/*
+models/*
+*/__pycache__/*
+*.pyc.*
+*.pyc
+uv.lock
+input/*
+output/*

@@ -1,0 +1,71 @@
+# Default config (used when no --config is given).
+# Presets: --config ndi (config.ndi.toml), --config cam (config.cam.toml), --config file (config.file.toml).
+
+# Matting backend: "rvm" (default) or "sam2"
+matting_architecture = "sam2"
+
+# Input: "ndi", "camera", or "file"
+input_type = "file"
+
+# When input_type = "ndi": name of the NDI source to receive from
+ndi_source_name = "source"
+
+# When input_type = "camera": OpenCV camera index (e.g. 0)
+camera_index = 0
+
+# When input_type = "file": watch folder, run matting, save combined image (original | mask); NDI not used
+# file_input_folder = "input"
+# file_output_folder = "output"
+# file_check_interval_sec = 1.0
+# file_remove_after_process = true
+
+# RVM options (when matting_architecture = "rvm")
+# Model path (ONNX or PyTorch .pth). Download via scripts/download_models.py
+model_path = "models/rvm_mobilenetv3_fp16.onnx"
+
+# "onnx" or "pytorch"
+model_type = "onnx"
+
+# "mobilenetv3" (default, speed/quality) or "resnet50" (best quality)
+model_variant = "mobilenetv3"
+
+# NDI output source name
+output_ndi_name = "BackgroundMatting-Output"
+
+# Output: "composite" (person on green/custom background) or "mask" (B&W alpha only, for matting on receiver)
+output_mode = "mask"
+
+# Forced output resolution (NDI sender). Always used.
+output_width = 1024
+output_height = 1024
+
+# Forced input resolution. Resize every frame to this before matting. Set to 0 to use source resolution.
+input_width = 1024
+input_height = 1024
+
+# RVM downsample_ratio (e.g. 0.25 for 1080p). Lower = higher quality, slower.
+downsample_ratio = 0.5
+
+# SAM 2 options (when matting_architecture = "sam2")
+# Checkpoint path (.pt) or leave empty to use HuggingFace (e.g. facebook/sam2-hiera-large)
+# sam2_checkpoint = "models/sam2.1_hiera_large.pt"
+# "tiny" | "small" | "base_plus" | "large"
+sam2_variant = "base_plus"
+# sam2_prompt = "center_point"       # center_point | center_box
+# sam2_mask_selection = "largest_area"  # first | largest_area
+# sam2_box_ratio = 0.7               # when center_box: 0.2..1.0
+
+# Background: "green" or RGB 0-1 list [r, g, b]
+background = "green"
+
+# Device: "cuda" (default) or "cpu"
+device = "cuda"
+
+# Draw framerate at top-left of output (for debugging)
+debug = false
+
+# If input not found, retry every N seconds
+input_retry_delay_sec = 5
+
+# Log "still searching" every N retries (avoid spam)
+input_retry_log_interval = 6

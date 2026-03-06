@@ -1,0 +1,1 @@
+"""Application layer: pipeline orchestration."""

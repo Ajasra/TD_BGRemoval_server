@@ -1,0 +1,1 @@
+uv run background-server --config config.ndi.toml

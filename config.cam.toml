@@ -1,0 +1,34 @@
+# Camera input preset. Use: background-server --config cam
+
+# Matting backend: "rvm" or "sam2"
+matting_architecture = "sam2"
+
+input_type = "camera"
+camera_index = 1
+
+# NDI output source name
+output_ndi_name = "BackgroundMatting-Output"
+
+# Output: "composite" (person on green) or "mask" (B&W alpha only)
+output_mode = "composite"
+
+output_width = 1024
+output_height = 1024
+input_width = 1024
+input_height = 1024
+
+# RVM (when matting_architecture = "rvm")
+model_path = "models/rvm_mobilenetv3_fp16.onnx"
+model_type = "onnx"
+model_variant = "mobilenetv3"
+downsample_ratio = 0.5
+
+# SAM 2 (when matting_architecture = "sam2")
+sam2_variant = "base_plus"
+
+background = [0, 1, 0]
+device = "cuda"
+debug = true
+
+input_retry_delay_sec = 5
+input_retry_log_interval = 6

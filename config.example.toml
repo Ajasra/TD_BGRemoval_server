@@ -1,0 +1,65 @@
+# Background matting server config. Copy to config.toml and adjust.
+
+# Matting backend: "rvm" (default) or "sam2"
+matting_architecture = "rvm"
+
+# Input: "ndi" or "camera"
+input_type = "ndi"
+
+# When input_type = "ndi": name of the NDI source to receive from
+ndi_source_name = "MY-NDI-SOURCE"
+
+# When input_type = "camera": OpenCV camera index (e.g. 0)
+camera_index = 0
+
+# RVM options (when matting_architecture = "rvm")
+# Model path (ONNX or PyTorch .pth). Download via scripts/download_models.py
+model_path = "models/rvm_mobilenetv3_fp16.onnx"
+
+# "onnx" or "pytorch"
+model_type = "onnx"
+
+# "mobilenetv3" (default, speed/quality) or "resnet50" (best quality)
+model_variant = "mobilenetv3"
+
+# NDI output source name
+output_ndi_name = "BackgroundMatting-Output"
+
+# Output: "composite" (person on background) or "mask" (B&W alpha only, for matting on receiver)
+output_mode = "composite"
+
+# Forced output resolution (NDI sender). Always used.
+output_width = 1920
+output_height = 1080
+
+# Forced input resolution. Resize every frame to this before matting. Set to 0 to use source resolution.
+input_width = 1920
+input_height = 1080
+
+# RVM downsample_ratio (e.g. 0.25 for 1080p). Lower = higher quality, slower.
+downsample_ratio = 0.25
+
+# SAM 2 options (when matting_architecture = "sam2")
+# sam2_checkpoint = ""   # path to .pt or empty for HuggingFace
+# sam2_variant = "large" # tiny | small | base_plus | large
+# sam2_prompt = "center_point"       # center_point | center_box
+# sam2_mask_selection = "largest_area"  # first | largest_area (use largest to get full person)
+# sam2_box_ratio = 0.7               # when center_box: box size 0.2..1.0 (fraction of image)
+
+# Background: "green" or RGB 0-1 list [r, g, b]
+background = "green"
+
+# Device: "cuda" (default) or "cpu"
+device = "cuda"
+
+# Draw framerate at top-left of output (for debugging)
+debug = false
+
+# If input not found, retry every N seconds
+input_retry_delay_sec = 5
+
+# Log "still searching" every N retries (avoid spam)
+input_retry_log_interval = 6
+
+# Reconnect only after this many consecutive no-frames (avoids reconnect while NDI warms up)
+input_no_frame_reconnect_after = 60
