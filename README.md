@@ -14,7 +14,7 @@ Default config is `config.toml`; presets use `config.ndi.toml`, `config.cam.toml
 
 ## Requirements
 
-- **Python 3.10** (ndi-python compatibility)
+- **Python 3.10** (ndi-python compatibility when using NDI)
 - **NVIDIA GPU** and up-to-date **driver** (for GPU inference)
 - **NDI SDK** (for NDI and camera modes only): [NDI SDK Download](https://ndi.video/for-developers/ndi-sdk/download/). Not required for **file** mode (no NDI used).  
   Note: `ndi-python` is pinned to 5.1.1.1 for Windows + Python 3.10 wheel compatibility.
@@ -24,14 +24,23 @@ CUDA and cuDNN are **not** installed separately: they are provided by pip packag
 ## Setup
 
 1. Install [UV](https://docs.astral.sh/uv/).
-2. Clone the repo and sync dependencies:
+2. Clone the repo and sync dependencies.
+
+   **File-only (no NDI)** – for folder watch and image/video processing only:
 
    ```powershell
    cd background_server
    uv sync
    ```
 
-3. Install the **NDI SDK** from the link above (Windows x64).
+   **Full (with NDI)** – for NDI/camera input and output:
+
+   ```powershell
+   cd background_server
+   uv sync --extra ndi
+   ```
+
+3. For NDI/camera modes: install the **NDI SDK** from the link above (Windows x64).
 4. Download RVM models (once). Recommended: MobileNetV3 (speed/quality balance). For best quality use ResNet50.
 
    ```powershell
@@ -40,12 +49,13 @@ CUDA and cuDNN are **not** installed separately: they are provided by pip packag
 
    Or manually download from [RVM releases](https://github.com/PeterL1n/RobustVideoMatting/releases) (e.g. `rvm_mobilenetv3_fp16.onnx`) and set `model_path` in config.
 
-5. Configure: use **config.toml** (default) or a preset: **config.ndi.toml**, **config.cam.toml**, **config.file.toml**. Copy from `config.example.toml` if needed. Set `matting_architecture` (rvm or sam2), and for your mode: NDI source name (ndi), camera index (cam; see [Camera mode](#camera-mode-input_type--camera) and `scripts/list_cameras.py`), or file input/output folders (file).
+5. Configure: use **config.toml** (default) or a preset: **config.ndi.toml**, **config.cam.toml**, **config.file.toml**. Copy from `config.example.toml` if needed. Set `matting_architecture` (rvm or sam2), and for your mode: NDI source name (ndi), camera index (cam; see [Camera mode](#camera-mode-input_type--camera) and `scripts/list_cameras.py`), or file input/output folders (file). **Note:** NDI and camera presets require `uv sync --extra ndi`; file preset works with the default install.
 
 **Optional – SAM 2 backend:** To use `matting_architecture = "sam2"`, install the SAM 2 extra (PyTorch with CUDA is pulled from the PyTorch index on Windows/Linux) and optionally download checkpoints:
 
    ```powershell
    uv sync --extra sam2
+   # For NDI/camera + SAM 2: uv sync --extra ndi --extra sam2
    uv run python scripts/download_sam2_ckpts.py
    ```
 

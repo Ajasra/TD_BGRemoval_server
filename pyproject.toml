@@ -7,7 +7,6 @@ requires-python = ">=3.10,<3.11"
 dependencies = [
     "numpy>=1.21.6",
     "opencv-python>=4.8",
-    "ndi-python==5.1.1.1",
     "onnxruntime-gpu[cuda,cudnn]>=1.18",
     "nvidia-cublas-cu12~=12.0",
     "pydantic>=2.0",
@@ -16,6 +15,9 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
+ndi = [
+    "ndi-python==5.1.1.1",
+]
 cpu = [
     "onnxruntime>=1.18",
 ]

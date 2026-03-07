@@ -1,1 +1,1 @@
-uv run background-server --config config.ndi.toml
+uv run background-server --config config.file.toml
