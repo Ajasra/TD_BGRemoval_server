@@ -14,7 +14,7 @@ from background_server.config import load_config
 from background_server.domain.types import InputKind, MattingArchitecture, OutputMode
 from background_server.infrastructure.input.base import FrameSource
 from background_server.infrastructure.input.camera_source import CameraSource
-from background_server.infrastructure.input.ndi_source import create_ndi_source
+from background_server.infrastructure.input.ndi_source import create_ndi_source, is_ndi_available
 from background_server.infrastructure.output.ndi_sink import NDISink
 from background_server.infrastructure.matting.base import MattingModel
 from background_server.infrastructure.matting.rvm_onnx import RVMOnnx
@@ -352,6 +352,7 @@ def _run_file_pipeline(config, config_path: Path, matting: MattingModel) -> None
             else:
                 ok = _process_image_file(path, output_dir, config, matting)
             if ok and config.file_remove_after_process:
+                time.sleep(0.5)
                 path.unlink(missing_ok=True)
         except KeyboardInterrupt:
             break
@@ -411,6 +412,15 @@ def run_pipeline(config_path: Path) -> None:
         _run_file_pipeline(config, config_path, matting)
         logger.info("Pipeline stopped")
         os._exit(0)
+
+    # NDI/camera modes require ndi-python for output. Fail fast with clear message.
+    if not is_ndi_available():
+        logger.error(
+            "NDI is required for ndi/camera modes but ndi-python is not installed. "
+            "For file-only processing use --config file. "
+            "For full install: uv sync --extra ndi"
+        )
+        sys.exit(1)
 
     bg = _background_array(config)
     retry_count = 0

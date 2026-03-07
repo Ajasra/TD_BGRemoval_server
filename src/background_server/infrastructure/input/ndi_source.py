@@ -19,6 +19,11 @@ except ImportError:
         ndi = None  # type: ignore
 
 
+def is_ndi_available() -> bool:
+    """Return True if ndi-python is installed and usable (NDI SDK required separately)."""
+    return ndi is not None
+
+
 def destroy_ndi() -> None:
     """
     De-initialize the NDI library. Call once at process shutdown after all NDI
