@@ -39,3 +39,10 @@ class OutputMode(str, Enum):
 
     COMPOSITE = "composite"  # Person on background (e.g. green screen)
     MASK = "mask"  # Black-and-white alpha mask with gradients (for matting on receiver)
+
+
+class ResolutionMode(str, Enum):
+    """How to handle input resolution before matting."""
+
+    FIT = "fit"  # Fit to configured input_width/height with crop/pad (no stretch)
+    ORIGINAL = "original"  # Keep source resolution and aspect (no scaling)

@@ -11,7 +11,7 @@ from typing import Optional
 import numpy as np
 
 from background_server.config import load_config
-from background_server.domain.types import InputKind, MattingArchitecture, OutputMode
+from background_server.domain.types import InputKind, MattingArchitecture, OutputMode, ResolutionMode
 from background_server.infrastructure.input.base import FrameSource
 from background_server.infrastructure.input.camera_source import CameraSource
 from background_server.infrastructure.input.ndi_source import create_ndi_source, is_ndi_available
@@ -158,17 +158,26 @@ def _process_image_file(path: Path, output_dir: Path, config, matting: MattingMo
     frame = cv2.cvtColor(img_bgr, cv2.COLOR_BGR2RGB)
     if frame.dtype == np.uint8:
         frame = frame.astype(np.float32) / 255.0
-    if config.input_width > 0 and config.input_height > 0:
+    if (
+        config.resolution_mode == ResolutionMode.FIT
+        and config.input_width > 0
+        and config.input_height > 0
+    ):
         frame = _fit_frame_to_resolution(frame, config.input_width, config.input_height)
     fgr, pha, _ = matting.process(frame, [])
-    mask_uint8 = _alpha_to_mask_frame(pha)
     original_uint8 = (np.clip(frame, 0, 1) * 255).astype(np.uint8)
+    if config.output_mode == OutputMode.MASK:
+        right_uint8 = _alpha_to_mask_frame(pha)
+    else:
+        bg = _background_array(config)
+        com = _composite(fgr, pha, bg)
+        right_uint8 = (np.clip(com, 0, 1) * 255).astype(np.uint8)
     if (
-        mask_uint8.shape[0] != original_uint8.shape[0]
-        or mask_uint8.shape[1] != original_uint8.shape[1]
+        right_uint8.shape[0] != original_uint8.shape[0]
+        or right_uint8.shape[1] != original_uint8.shape[1]
     ):
-        mask_uint8 = _resize_frame(mask_uint8, original_uint8.shape[1], original_uint8.shape[0])
-    combined = np.concatenate([original_uint8, mask_uint8], axis=1)
+        right_uint8 = _resize_frame(right_uint8, original_uint8.shape[1], original_uint8.shape[0])
+    combined = np.concatenate([original_uint8, right_uint8], axis=1)
     out_path = output_dir / (path.stem + "_combined.png")
     if not cv2.imwrite(str(out_path), cv2.cvtColor(combined, cv2.COLOR_RGB2BGR)):
         logger.error("Failed to write image output: %s", out_path)
@@ -194,6 +203,7 @@ def _process_video_file(path: Path, output_dir: Path, config, matting: MattingMo
         fps = 25.0
 
     total_frames = int(cap.get(cv2.CAP_PROP_FRAME_COUNT) or 0)
+    bg = _background_array(config)
     orig_writer = None
     mask_writer = None
     processed_frames = 0
@@ -208,17 +218,25 @@ def _process_video_file(path: Path, output_dir: Path, config, matting: MattingMo
             frame = cv2.cvtColor(bgr, cv2.COLOR_BGR2RGB)
             if frame.dtype == np.uint8:
                 frame = frame.astype(np.float32) / 255.0
-            if config.input_width > 0 and config.input_height > 0:
+            if (
+                config.resolution_mode == ResolutionMode.FIT
+                and config.input_width > 0
+                and config.input_height > 0
+            ):
                 frame = _fit_frame_to_resolution(frame, config.input_width, config.input_height)
             fgr, pha, _ = matting.process(frame, [])
-            mask_uint8 = _alpha_to_mask_frame(pha)
             original_uint8 = (np.clip(frame, 0, 1) * 255).astype(np.uint8)
+            if config.output_mode == OutputMode.MASK:
+                right_uint8 = _alpha_to_mask_frame(pha)
+            else:
+                com = _composite(fgr, pha, bg)
+                right_uint8 = (np.clip(com, 0, 1) * 255).astype(np.uint8)
             if (
-                mask_uint8.shape[0] != original_uint8.shape[0]
-                or mask_uint8.shape[1] != original_uint8.shape[1]
+                right_uint8.shape[0] != original_uint8.shape[0]
+                or right_uint8.shape[1] != original_uint8.shape[1]
             ):
-                mask_uint8 = _resize_frame(
-                    mask_uint8, original_uint8.shape[1], original_uint8.shape[0]
+                right_uint8 = _resize_frame(
+                    right_uint8, original_uint8.shape[1], original_uint8.shape[0]
                 )
 
             if orig_writer is None or mask_writer is None:
@@ -232,7 +250,7 @@ def _process_video_file(path: Path, output_dir: Path, config, matting: MattingMo
                     break
 
             orig_writer.write(cv2.cvtColor(original_uint8, cv2.COLOR_RGB2BGR))
-            mask_writer.write(cv2.cvtColor(mask_uint8, cv2.COLOR_RGB2BGR))
+            mask_writer.write(cv2.cvtColor(right_uint8, cv2.COLOR_RGB2BGR))
             processed_frames += 1
 
             if total_frames > 0:

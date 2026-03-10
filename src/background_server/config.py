@@ -6,7 +6,14 @@ from typing import List, Union
 from pydantic import Field, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
-from background_server.domain.types import InputKind, MattingArchitecture, ModelVariant, OutputMode, SAM2Variant
+from background_server.domain.types import (
+    InputKind,
+    MattingArchitecture,
+    ModelVariant,
+    OutputMode,
+    ResolutionMode,
+    SAM2Variant,
+)
 
 # Python 3.10: use tomli; 3.11+ has tomllib
 try:
@@ -67,7 +74,12 @@ class Config(BaseSettings):
     # Forced output resolution (NDI sender). Always used.
     output_width: int = Field(default=1920, ge=1, le=7680)
     output_height: int = Field(default=1080, ge=1, le=4320)
-    # Forced input resolution. Resize every frame to this before matting. 0 = use source resolution.
+    # How to handle input resolution before matting.
+    # - fit: use input_width/input_height with crop/pad (no stretch)
+    # - original: keep original resolution/aspect, ignore input_width/input_height
+    resolution_mode: ResolutionMode = Field(default=ResolutionMode.FIT)
+    # Forced input resolution. When resolution_mode=fit, resize every frame to this
+    # before matting. 0 = use source resolution.
     input_width: int = Field(default=0, ge=0, le=7680)
     input_height: int = Field(default=0, ge=0, le=4320)
     downsample_ratio: float = Field(default=0.25, ge=0.1, le=1.0)
@@ -93,7 +105,7 @@ class Config(BaseSettings):
 
     @field_validator(
         "input_type", "model_variant", "matting_architecture", "sam2_variant",
-        "sam2_prompt", "sam2_mask_selection", "output_mode",
+        "sam2_prompt", "sam2_mask_selection", "output_mode", "resolution_mode",
         mode="before",
     )
     @classmethod

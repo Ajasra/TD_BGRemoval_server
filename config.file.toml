@@ -2,16 +2,23 @@
 # Watches a folder, runs matting on images, saves combined (original | mask). No NDI.
 
 # Matting backend: "rvm" or "sam2"
-matting_architecture = "sam2"
+matting_architecture = "rvm"
 
 input_type = "file"
 file_input_folder = "input"
 file_output_folder = "output"
-file_check_interval_sec = 2.0
+file_check_interval_sec = 1.0
 file_remove_after_process = true
 
-# Fit resolution: crop if larger, black padding if smaller (no stretch)
-input_width = 1024
+# Resolution mode:
+# - "fit": crop if larger, black padding if smaller (no stretch)
+# - "original": keep original resolution and aspect (no scaling)
+resolution_mode = "fit"
+# Output mode for file processing:
+# - "mask": original | alpha mask (default behavior)
+# - "composite": original | composed image (no separate mask)
+output_mode = "composite"
+input_width = 688
 input_height = 1024
 
 # RVM (when matting_architecture = "rvm")

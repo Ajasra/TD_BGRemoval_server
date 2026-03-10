@@ -127,10 +127,14 @@ When `output_mode = "mask"`, the NDI stream is a grayscale image (R=G=B=alpha): 
 
 In file mode the server does **not** use NDI. It watches an input folder (e.g. `input/`) at a configurable interval and, when it finds:
 
-- an **image** (`.png`, `.jpg`, `.jpeg`): runs matting and saves a **combined image** to the output folder: **left half** = original image, **right half** = alpha mask (`<name>_combined.png`).
+- an **image** (`.png`, `.jpg`, `.jpeg`): runs matting and saves a **combined image** to the output folder: **left half** = original image, **right half** depends on `output_mode`:
+  - `output_mode = "mask"`: alpha mask (grayscale)
+  - `output_mode = "composite"`: composited image (person on background)
 - a **video** (`.mp4`, `.avi`): runs matting on every frame and saves two **H.264 MP4** videos to the output folder:
   - `<name>.orig.mp4` – processed original frames
-  - `<name>.mask.mp4` – grayscale alpha mask frames
+  - `<name>.mask.mp4` – second stream; contents depend on `output_mode`:
+    - `output_mode = "mask"`: grayscale alpha mask frames
+    - `output_mode = "composite"`: composited frames (person on background)
 
 Useful for batch testing or pipelines that don't need live NDI.
 
@@ -141,7 +145,12 @@ Useful for batch testing or pipelines that don't need live NDI.
 | `file_check_interval_sec` | `5.0` | Seconds between folder checks. |
 | `file_remove_after_process` | `true` | Remove the input file after successful processing to avoid reprocessing. |
 
-**Resolution:** When `input_width` and `input_height` are set, each frame is **fitted** (no stretch): **larger** images/frames are **center-cropped** to that size; **smaller** ones are **padded with black** to that size. Output image file name: `<original_stem>_combined.png`; output video file names: `<name>.orig.mp4` and `<name>.mask.mp4`.
+**Resolution:** Controlled by `resolution_mode`:
+
+- `resolution_mode = "fit"` (default): when `input_width` and `input_height` are set, each frame is **fitted** (no stretch): **larger** images/frames are **center-cropped** to that size; **smaller** ones are **padded with black** to that size.
+- `resolution_mode = "original"`: keep the original file resolution and aspect ratio; `input_width` / `input_height` are ignored and no scaling is applied before matting.
+
+Output image file name: `<original_stem>_combined.png`; output video file names: `<name>.orig.mp4` and `<name>.mask.mp4`.
 
 Run with: `uv run background-server --config file` (uses `config.file.toml`).
 
